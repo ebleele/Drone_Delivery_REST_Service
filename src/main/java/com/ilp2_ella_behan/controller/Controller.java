@@ -1,15 +1,15 @@
-package com.ilp1_ella_behan;
+package com.ilp2_ella_behan;
 
-import com.ilp1_ella_behan.data.DistanceToRequest;
-import com.ilp1_ella_behan.data.IsInRegionRequest;
-import com.ilp1_ella_behan.data.NextPositionRequest;
-import com.ilp1_ella_behan.data.Position;
-import com.ilp1_ella_behan.service.Geometry;
-import com.ilp1_ella_behan.service.RequestValidator;
+import com.ilp2_ella_behan.data.DistanceToRequest;
+import com.ilp2_ella_behan.data.IsInRegionRequest;
+import com.ilp2_ella_behan.data.NextPositionRequest;
+import com.ilp2_ella_behan.data.Position;
+import com.ilp2_ella_behan.service.Geometry;
+import com.ilp2_ella_behan.service.RequestValidator;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import static com.ilp1_ella_behan.service.RequestValidator.round;
+import static com.ilp2_ella_behan.service.RequestValidator.round;
 
 @RestController
 @RequestMapping("/api/v1")

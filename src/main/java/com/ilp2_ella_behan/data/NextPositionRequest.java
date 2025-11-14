@@ -1,4 +1,4 @@
-package com.ilp1_ella_behan.data;
+package com.ilp2_ella_behan.data;
 
 public class NextPositionRequest {
     private Position start;

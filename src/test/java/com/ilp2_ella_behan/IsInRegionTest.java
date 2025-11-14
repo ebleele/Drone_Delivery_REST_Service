@@ -1,6 +1,6 @@
-package com.ilp1_ella_behan;
+package com.ilp2_ella_behan;
 
-import com.ilp1_ella_behan.data.*;
+import com.ilp2_ella_behan.data.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

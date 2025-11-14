@@ -1,10 +1,10 @@
-package com.ilp1_ella_behan.service;
+package com.ilp2_ella_behan.service;
 
-import com.ilp1_ella_behan.data.Position;
-import com.ilp1_ella_behan.data.Region;
-import com.ilp1_ella_behan.data.DistanceToRequest;
-import com.ilp1_ella_behan.data.IsInRegionRequest;
-import com.ilp1_ella_behan.data.NextPositionRequest;
+import com.ilp2_ella_behan.data.Position;
+import com.ilp2_ella_behan.data.Region;
+import com.ilp2_ella_behan.data.DistanceToRequest;
+import com.ilp2_ella_behan.data.IsInRegionRequest;
+import com.ilp2_ella_behan.data.NextPositionRequest;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

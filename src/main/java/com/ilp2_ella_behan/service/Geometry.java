@@ -1,11 +1,11 @@
-package com.ilp1_ella_behan.service;
+package com.ilp2_ella_behan.service;
 
-import com.ilp1_ella_behan.data.Position;
+import com.ilp2_ella_behan.data.Position;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static com.ilp1_ella_behan.service.RequestValidator.round;
+import static com.ilp2_ella_behan.service.RequestValidator.round;
 
 @Service
 public class Geometry {
