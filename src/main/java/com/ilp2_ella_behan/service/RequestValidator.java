@@ -20,13 +20,18 @@ public class RequestValidator {
     }
 
     public boolean acceptablePosition(Position position) {
-        return position != null && position.getLat() != null && position.getLng() != null;
+        if (position == null) return false;
+        if (position.getLat() == null | position.getLng() == null) return false;
+        if (position.getLat() > 90 | position.getLat() < -90) return false;
+        return !(position.getLng() > 180 | position.getLng() < -180);
+
     }
     //Angles must be a multiple of 22.5 as per spec
     public boolean acceptableRequest(NextPositionRequest req) {
         if (req == null) return false;
         if (!acceptablePosition((req.getStart()))) return false;
         Double angle =req.getAngle();
+        if (angle>360 | angle<0) return false;
         return angle % 22.5 == 0.0;
     }
 
@@ -36,7 +41,7 @@ public class RequestValidator {
             return false;
         }
         Region r = req.getRegion();
-        if (r == null || r.getVertices() == null|| req.getName() == null){
+        if (r == null || r.getVertices() == null|| r.getName() == null){
             return false;
         }
         List<Position> v = r.getVertices();
