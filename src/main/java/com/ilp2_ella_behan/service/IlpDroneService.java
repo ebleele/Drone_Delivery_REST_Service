@@ -9,6 +9,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,5 +36,12 @@ public class IlpDroneService {
         return getAllDrones().stream()
                 .filter(d -> d.getCapability() != null && d.getCapability().getCooling() == cooling)
                 .map(Drone::getId).collect(Collectors.toList());
+    }
+
+    public Optional<Drone> getDroneById(String id) {
+        List<Drone> drones = getAllDrones();
+        return drones.stream()
+                .filter(d -> id.equals(d.getId()))
+                .findFirst();
     }
 }
