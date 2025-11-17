@@ -4,12 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ecaa0fb7-75e9-40c8-b8c9-e84a605657c0" name="Changes" comment="avail, drone, dronecap">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DroneServicePoint.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DronesAvailability.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/LngLatAlt.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/RestrictedArea.java" afterDir="false" />
+    <list default="true" id="ecaa0fb7-75e9-40c8-b8c9-e84a605657c0" name="Changes" comment="all type dtos from website">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/ConfigEndpoint.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/controller/DroneController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/DroneWithCoolingRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/service/IlpDroneService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Availability.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Availability.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -86,12 +87,21 @@
       <option name="project" value="LOCAL" />
       <updated>1763246179793</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="all type dtos from website">
+      <option name="closed" value="true" />
+      <created>1763316760123</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1763316760123</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="final fix" />
     <MESSAGE value="avail, drone, dronecap" />
-    <option name="LAST_COMMIT_MESSAGE" value="avail, drone, dronecap" />
+    <MESSAGE value="all type dtos from website" />
+    <option name="LAST_COMMIT_MESSAGE" value="all type dtos from website" />
   </component>
 </project>

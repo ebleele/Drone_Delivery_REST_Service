@@ -27,7 +27,7 @@ public class Availability {
         this.from = from;
     }
     public LocalTime getUntil(){
-        return getUntil();
+        return until;
     }
     private void setUntil(LocalTime until) {
         this.until = until;
