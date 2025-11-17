@@ -1,7 +1,9 @@
 package com.ilp2_ella_behan.service;
 
 import com.ilp2_ella_behan.data.type.Drone;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Arrays;
@@ -9,10 +11,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Service
 public class IlpDroneService {
     private final RestTemplate restTemplate;
     private final String ilpEndpoint;
 
+    @Autowired
     public IlpDroneService(RestTemplate restTemplate,@Qualifier("ilpEndpoint") String ilpEndpoint) {
         this.restTemplate = restTemplate;
         this.ilpEndpoint = ilpEndpoint;
