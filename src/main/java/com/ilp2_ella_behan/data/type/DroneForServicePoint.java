@@ -3,25 +3,25 @@ package com.ilp2_ella_behan.data.type;
 import java.util.List;
 
 public class DroneForServicePoint {
-    private int servicePointId;
-    private List<DronesAvailability> drones;
+    private Integer servicePointId;
+    private List<DroneAvailabilityItem> drones;
 
-    public DroneForServicePoint(){}
+    /*public DroneForServicePoint(){}
     public DroneForServicePoint(int servicePointId, List<DronesAvailability> drones){
         this.servicePointId = servicePointId;
         this.drones = drones;
-    }
+    }*/
 
-    public int getServicePointId(){
+    public Integer getServicePointId(){
         return servicePointId;
     }
-    private void setServicePointId(int servicePointId) {
+    public void setServicePointId(Integer servicePointId) {
         this.servicePointId = servicePointId;
     }
-    public List<DronesAvailability> getDrones(){
+    public List<DroneAvailabilityItem> getDrones(){
         return drones;
     }
-    private void setDayOfWeek(List<DronesAvailability> drones) {
+    public void setDrones(List<DroneAvailabilityItem> drones) {
         this.drones = drones;
     }
 }

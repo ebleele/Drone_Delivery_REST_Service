@@ -3,13 +3,13 @@ package com.ilp2_ella_behan.data.type;
 import java.util.List;
 
 public class RestrictedArea {
-    private String name;
-    private int id;
-    private Limits limits;
-    private List<LngLatAlt> vertices;
+    public String name;
+    public Integer id;
+    public Limits limits;
+    public List<LngLatAlt> vertices;
 
     public RestrictedArea(){}
-    public RestrictedArea(String name, int id, Limits limits, List<LngLatAlt> vertices){
+    public RestrictedArea(String name, Integer id, Limits limits, List<LngLatAlt> vertices){
         this.name = name;
         this.id = id;
         this.limits = limits;
@@ -19,25 +19,25 @@ public class RestrictedArea {
     public String getName(){
         return name;
     }
-    private void setName(String name) {
+    public void setName(String name) {
         this.name = name;
     }
-    public int getId(){
+    public Integer getId(){
         return id;
     }
-    private void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
     public Limits getLimits(){
         return limits;
     }
-    private void setLimits(Limits limits) {
+    public void setLimits(Limits limits) {
         this.limits = limits;
     }
     public List<LngLatAlt> getVertices(){
         return vertices;
     }
-    private void setVertices(List<LngLatAlt> vertices) {
+    public void setVertices(List<LngLatAlt> vertices) {
         this.vertices = vertices;
     }
 }

@@ -1,14 +1,12 @@
 package com.ilp2_ella_behan.controller;
 
 import com.ilp2_ella_behan.data.type.Drone;
+import com.ilp2_ella_behan.data.type.MedDispatchRec;
 import com.ilp2_ella_behan.service.IlpDroneService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -17,6 +15,10 @@ import java.util.List;
 public class DroneController {
     @Autowired
     private IlpDroneService ilpDroneService;
+
+    public DroneController(IlpDroneService ilpDroneService){
+        this.ilpDroneService = ilpDroneService;
+    }
 
     @GetMapping("/dronesWithCooling/{state}")
     public List<String> dronesWithCooling(@PathVariable("state") boolean state) {
@@ -27,5 +29,10 @@ public class DroneController {
     public ResponseEntity<Drone> droneDetails(@PathVariable("id") int id) {
         return ilpDroneService.getDroneById(String.valueOf(id)).map(ResponseEntity::ok)
                 .orElseGet(()-> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+    }
+
+    @PostMapping("/queryAvailableDrones")
+    public List<String> queryAvailableDrones(@RequestBody List<MedDispatchRec> dispatches) {
+        return ilpDroneService.queryAvailableDrones(dispatches);
     }
 }

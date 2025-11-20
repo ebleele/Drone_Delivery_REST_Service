@@ -1,33 +1,33 @@
 package com.ilp2_ella_behan.data.type;
 
 public class LngLatAlt {
-    private double lng;
-    private double lat;
-    private double alt;
+    public Double lng;
+    public Double lat;
+    public Double alt;
 
     public LngLatAlt(){}
-    public LngLatAlt(double lng, double lat, double alt){
+    public LngLatAlt(Double lng, Double lat, Double alt){
         this.lng = lng;
         this.lat = lat;
         this.alt = alt;
     }
 
-    public double getLng(){
+    public Double getLng(){
         return lng;
     }
-    private void setLng(double lng) {
+    public void setLng(Double lng) {
         this.lng = lng;
     }
-    public double getLat(){
+    public Double getLat(){
         return lat;
     }
-    private void setLat(double lat) {
+    public void setLat(Double lat) {
         this.lat = lat;
     }
-    public double getAlt(){
+    public Double getAlt(){
         return alt;
     }
-    private void setAlt(double alt) {
+    public void setAlt(Double alt) {
         this.alt = alt;
     }
 

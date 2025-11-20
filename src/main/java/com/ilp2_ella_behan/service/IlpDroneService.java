@@ -1,15 +1,15 @@
 package com.ilp2_ella_behan.service;
 
-import com.ilp2_ella_behan.data.type.Drone;
+import com.ilp2_ella_behan.data.type.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -18,15 +18,15 @@ public class IlpDroneService {
     private final String ilpEndpoint;
 
     @Autowired
-    public IlpDroneService(RestTemplate restTemplate,@Qualifier("ilpEndpoint") String ilpEndpoint) {
+    public IlpDroneService(RestTemplate restTemplate, @Qualifier("ilpEndpoint") String ilpEndpoint) {
         this.restTemplate = restTemplate;
         this.ilpEndpoint = ilpEndpoint;
     }
 
-    public List<Drone> getAllDrones(){
+    public List<Drone> getAllDrones() {
         String url = ilpEndpoint + "/drones";
         Drone[] response = restTemplate.getForObject(url, Drone[].class);
-        if (response == null){
+        if (response == null) {
             return Collections.emptyList();
         }
         return Arrays.asList(response);
@@ -43,5 +43,132 @@ public class IlpDroneService {
         return drones.stream()
                 .filter(d -> id.equals(d.getId()))
                 .findFirst();
+    }
+
+    public Map<String, List<Availability>> getAvailabilityByDroneId() {
+
+        String url = ilpEndpoint + "/drone-for-service-point";
+
+        DroneForServicePoint[] response =
+                restTemplate.getForObject(url, DroneForServicePoint[].class);
+
+        Map<String, List<Availability>> map = new HashMap<>();
+
+        for (DroneForServicePoint sp : response) {
+            for (DroneAvailabilityItem item : sp.getDrones()) {
+                map.put(item.getId(), item.getAvailability());
+            }
+        }
+
+        return map;
+    }
+
+    public List<String> queryAvailableDrones(List<MedDispatchRec> request) {
+        return getAvailableDronesCombined(request);
+    }
+
+    public List<String> getAvailableDronesCapability(List<MedDispatchRec> request) {
+        String url = ilpEndpoint + "/drones";
+        List<Map<String, Object>> drones =
+                restTemplate.getForObject(url, List.class);
+        if (drones == null) {
+            return Collections.emptyList();
+        }
+
+        return drones.stream()
+                .filter(d -> {
+                    Map<String, Object> capability =
+                            (Map<String, Object>) d.get("capability");
+                    if (capability == null) {
+                        return false;
+                    }
+
+                    boolean droneCooling =
+                            Boolean.TRUE.equals(capability.get("cooling"));
+                    boolean droneHeating =
+                            Boolean.TRUE.equals(capability.get("heating"));
+                    double droneCapacity =
+                            ((Number) capability.get("capacity")).doubleValue();
+                    double droneCost =
+                            ((Number) capability.get("costInitial")).doubleValue()
+                                    + ((Number) capability.get("costFinal")).doubleValue()
+                                    + (((Number) capability.get("costPerMove")).doubleValue()
+                                    * ((Number) capability.get("maxMoves")).doubleValue());
+
+                    for (MedDispatchRec reqRecord : request) {
+                        Requirements req = reqRecord.getRequirements();
+                        boolean capacityMatches = droneCapacity >= req.getCapacity();
+                        boolean heatingMatches =
+                                (req.getHeating() == null || !req.getHeating()) || droneHeating;
+                        boolean coolingMatches =
+                                (req.getCooling() == null || !req.getCooling()) || droneCooling;
+                        boolean costMatches =
+                                (req.getMaxCost() == null || req.getMaxCost() == 0.0)
+                                        || droneCost <= req.getMaxCost();
+
+                        if (!(capacityMatches && heatingMatches && coolingMatches && costMatches)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                })
+                .map(d -> (String) d.get("id")).collect(Collectors.toList());
+    }
+
+    public List<String> getAvailableDronesDateTime(List<MedDispatchRec> request) {
+        String url = ilpEndpoint + "/drones-for-service-points";
+
+        DroneForServicePoint[] servicePoints = restTemplate.getForObject(url, DroneForServicePoint[].class);
+
+        List<DroneAvailabilityItem> allDrones = Arrays.stream(servicePoints)
+                .flatMap(sp -> sp.getDrones().stream())
+                .toList();
+
+        return allDrones.stream()
+                .filter(drone ->
+                        request.stream()
+                                .allMatch(req -> isDroneAvailableForDispatch(drone, req)))
+                .map(DroneAvailabilityItem::getId)
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    private boolean isDroneAvailableForDispatch(DroneAvailabilityItem drone, MedDispatchRec rec) {
+        List<Availability> availability = drone.getAvailability();
+
+        LocalDate date = rec.getDate();
+        LocalTime time = rec.getTime();
+
+        return availability.stream().anyMatch(window -> {
+
+            String droneDay = window.getDayOfWeek();
+            LocalTime droneFrom = window.getFrom();
+            LocalTime droneUntil = window.getUntil();
+
+            if (date == null && time != null) {
+                return !time.isBefore(droneFrom) && !time.isAfter(droneUntil);
+            }
+            if (date != null && time == null) {
+                return droneDay.equalsIgnoreCase(date.getDayOfWeek().toString());
+            }
+            if (date == null && time == null) {
+                return true;
+            }
+
+            // Case 4: Both provided
+            return droneDay.equalsIgnoreCase(date.getDayOfWeek().toString())
+                    && !time.isBefore(droneFrom)
+                    && !time.isAfter(droneUntil);
+        });
+    }
+
+    public List<String> getAvailableDronesCombined(List<MedDispatchRec> request) {
+        List<String> capabilityDrones = getAvailableDronesCapability(request);
+        List<String> dateTimeDrones = getAvailableDronesDateTime(request);
+
+        capabilityDrones.retainAll(dateTimeDrones);
+
+        return capabilityDrones;
+
     }
 }

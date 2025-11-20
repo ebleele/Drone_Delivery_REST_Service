@@ -1,18 +1,18 @@
 package com.ilp2_ella_behan.data.type;
 
 public class DroneCapability {
-    private boolean cooling;
-    private boolean heating;
-    private double capacity;
-    private int maxMoves;
-    private double costPerMove;
-    private double costInitial;
-    private double costFinal;
+    public Boolean cooling;
+    public Boolean heating;
+    public Double capacity;
+    public Integer maxMoves;
+    public Double costPerMove;
+    public Double costInitial;
+    public Double costFinal;
 
     public DroneCapability(){}
-    public DroneCapability(boolean cooling, boolean heating, double capacity,
-                           int maxMoves, double costPerMove,
-                           double costInitial, double costFinal) {
+    public DroneCapability(Boolean cooling, Boolean heating, Double capacity,
+                           Integer maxMoves, Double costPerMove,
+                           Double costInitial, Double costFinal) {
         this.cooling = cooling;
         this.heating = heating;
         this.capacity = capacity;
@@ -22,46 +22,47 @@ public class DroneCapability {
         this.costFinal = costFinal;
     }
 
-    public boolean getCooling(){
+    public Boolean getCooling(){
         return cooling;
     }
     public void setCooling() {
         this.cooling = cooling;
     }
-    public boolean getHeating(){
+    public Boolean getHeating(){
         return heating;
     }
     public void setHeating() {
         this.heating = heating;
     }
-    public double getCapacity(){
+    public Double getCapacity(){
         return capacity;
     }
     public void setCapacity() {
         this.capacity = capacity;
     }
-    public int getMaxMoves(){
+    public Integer getMaxMoves(){
         return maxMoves;
     }
     public void setMaxMoves() {
         this.maxMoves = maxMoves;
     }
-    public double getCostPerMove(){
+    public Double getCostPerMove(){
         return costPerMove;
     }
     public void setCostPerMove() {
         this.costPerMove = costPerMove;
     }
-    public double getCostInitial(){
+    public Double getCostInitial(){
         return costInitial;
     }
     public void setCostInitial() {
         this.costInitial = costInitial;
     }
-    public double getCostFinal(){
+    public Double getCostFinal(){
         return costFinal;
     }
     public void setCostFinal() {
         this.costFinal = costFinal;
     }
+
 }

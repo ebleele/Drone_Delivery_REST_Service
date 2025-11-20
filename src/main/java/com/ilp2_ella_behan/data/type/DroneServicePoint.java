@@ -1,12 +1,12 @@
 package com.ilp2_ella_behan.data.type;
 
 public class DroneServicePoint {
-    private String name;
-    private int id;
-    private LngLatAlt location;
+    public String name;
+    public Integer id;
+    public LngLatAlt location;
 
     public DroneServicePoint(){}
-    public DroneServicePoint(String name, int id, LngLatAlt location){
+    public DroneServicePoint(String name, Integer id, LngLatAlt location){
         this.name = name;
         this.id = id;
         this.location = location;
@@ -15,19 +15,19 @@ public class DroneServicePoint {
     public String getName(){
         return name;
     }
-    private void setName(String name) {
+    public void setName(String name) {
         this.name = name;
     }
-    public int getId(){
+    public Integer getId(){
         return id;
     }
-    private void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
     public LngLatAlt getLocation(){
         return location;
     }
-    private void setLocation(LngLatAlt location) {
+    public void setLocation(LngLatAlt location) {
         this.location = location;
     }
 }

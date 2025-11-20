@@ -1,9 +1,9 @@
 package com.ilp2_ella_behan.data.type;
 
 public class Drone {
-    private String name;
-    private String id;
-    private DroneCapability capability;
+    public String name;
+    public String id;
+    public DroneCapability capability;
 
     public Drone() {}
 
