@@ -45,6 +45,59 @@ public class IlpDroneService {
                 .findFirst();
     }
 
+    public List<String> queryAsPath(String attributeName, String attributeValue) {
+        String url = ilpEndpoint + "/drones";
+
+        List<Map<String, Object>> drones =
+                restTemplate.getForObject(url, List.class);
+        if (drones == null) {
+            return Collections.emptyList();
+        }
+         return drones.stream()
+                 .filter(d-> droneMatchesAttribute(d, attributeName, attributeValue))
+                 .map(d-> String.valueOf(d.get("id")))
+                 .collect(Collectors.toList());
+    }
+
+    private boolean droneMatchesAttribute(Map<String, Object> drone,
+                                          String attributeName,
+                                          String attributeValue) {
+        Object raw = drone.get(attributeName);
+        System.out.println("root '" + attributeName + "' = " + raw);
+
+        if (raw == null) {
+            Object capsObj = drone.get("capability");
+            if (capsObj instanceof Map) {
+                Map<String, Object> caps = (Map<String, Object>) capsObj;
+                raw = caps.get(attributeName);
+                System.out.println("capability'" + attributeName + "'=" + raw);
+            }
+        }
+
+        if (raw == null) {
+            return false;
+        }
+
+        if (raw instanceof Number) {
+            try {
+                double expected = Double.parseDouble(attributeValue);
+                double actual = ((Number) raw).doubleValue();
+                return Double.compare(actual, expected) == 0;
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        }
+
+        if (raw instanceof Boolean) {
+            boolean expected = Boolean.parseBoolean(attributeValue);
+            return ((Boolean) raw) == expected;
+        }
+
+        return raw.toString().equals(attributeValue);
+
+
+    }
+
     public Map<String, List<Availability>> getAvailabilityByDroneId() {
 
         String url = ilpEndpoint + "/drone-for-service-point";

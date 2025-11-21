@@ -31,6 +31,12 @@ public class DroneController {
                 .orElseGet(()-> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
+    @GetMapping("/queryAsPath/{attributeName}/{attributeValue}")
+    public List<String> queryAsPath(@PathVariable String attributeName,
+                                    @PathVariable String attributeValue) {
+        return ilpDroneService.queryAsPath(attributeName, attributeValue);
+    }
+
     @PostMapping("/queryAvailableDrones")
     public List<String> queryAvailableDrones(@RequestBody List<MedDispatchRec> dispatches) {
         return ilpDroneService.queryAvailableDrones(dispatches);

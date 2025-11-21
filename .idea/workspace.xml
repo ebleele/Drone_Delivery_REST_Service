@@ -4,34 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ecaa0fb7-75e9-40c8-b8c9-e84a605657c0" name="Changes" comment="dronesDetails finished endpoint">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DroneAvailabilityItem.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Requirements.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+    <list default="true" id="ecaa0fb7-75e9-40c8-b8c9-e84a605657c0" name="Changes" comment="fix to make application properties ilp2">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/controller/DroneController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/controller/DroneController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Availability.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Availability.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Drone.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Drone.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DroneCapability.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DroneCapability.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DroneForServicePoint.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DroneForServicePoint.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DroneServicePoint.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DroneServicePoint.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/DronesAvailability.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Limits.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/Limits.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/LngLatAlt.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/LngLatAlt.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/MedDispatchRec.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/MedDispatchRec.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/RestrictedArea.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/data/type/RestrictedArea.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/service/IlpDroneService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ilp2_ella_behan/service/IlpDroneService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/controller/DroneController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/controller/DroneController.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/Availability.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/Availability.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/Drone.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/Drone.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/DroneCapability.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/DroneCapability.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/DroneForServicePoint.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/DroneForServicePoint.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/DroneServicePoint.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/DroneServicePoint.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/DronesAvailability.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/Limits.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/Limits.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/LngLatAlt.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/LngLatAlt.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/RestrictedArea.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/data/type/RestrictedArea.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/service/IlpDroneService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/ilp2_ella_behan/service/IlpDroneService.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -161,7 +138,23 @@
       <option name="project" value="LOCAL" />
       <updated>1763400613172</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="queryAvailableDrones finished endpoint">
+      <option name="closed" value="true" />
+      <created>1763657093829</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1763657093829</updated>
+    </task>
+    <task id="LOCAL-00008" summary="fix to make application properties ilp2">
+      <option name="closed" value="true" />
+      <created>1763657127249</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1763657127249</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -182,6 +175,8 @@
     <MESSAGE value="dronesWithCooling" />
     <MESSAGE value="dronesWithCooling finished endpoint" />
     <MESSAGE value="dronesDetails finished endpoint" />
-    <option name="LAST_COMMIT_MESSAGE" value="dronesDetails finished endpoint" />
+    <MESSAGE value="queryAvailableDrones finished endpoint" />
+    <MESSAGE value="fix to make application properties ilp2" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix to make application properties ilp2" />
   </component>
 </project>
