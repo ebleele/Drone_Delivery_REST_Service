@@ -1,12 +1,11 @@
 package com.ilp2_ella_behan.service;
 
-import com.ilp2_ella_behan.data.type.*;
+import com.ilp2_ella_behan.data.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;

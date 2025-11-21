@@ -1,7 +1,7 @@
 package com.ilp2_ella_behan.controller;
 
-import com.ilp2_ella_behan.data.type.Drone;
-import com.ilp2_ella_behan.data.type.MedDispatchRec;
+import com.ilp2_ella_behan.data.Drone;
+import com.ilp2_ella_behan.data.MedDispatchRec;
 import com.ilp2_ella_behan.service.IlpDroneService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

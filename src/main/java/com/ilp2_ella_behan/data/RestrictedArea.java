@@ -1,4 +1,7 @@
-package com.ilp2_ella_behan.data.type;
+package com.ilp2_ella_behan.data;
+
+import com.ilp2_ella_behan.data.Limits;
+import com.ilp2_ella_behan.data.LngLatAlt;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.ilp2_ella_behan.data.type;
+package com.ilp2_ella_behan.data;
 
 public class Limits {
     public Integer lower;
