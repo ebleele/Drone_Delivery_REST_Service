@@ -2,6 +2,7 @@ package com.ilp2_ella_behan.controller;
 
 import com.ilp2_ella_behan.data.Drone;
 import com.ilp2_ella_behan.data.MedDispatchRec;
+import com.ilp2_ella_behan.data.QueryAttribute;
 import com.ilp2_ella_behan.service.IlpDroneService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -40,5 +41,10 @@ public class DroneController {
     @PostMapping("/queryAvailableDrones")
     public List<String> queryAvailableDrones(@RequestBody List<MedDispatchRec> dispatches) {
         return ilpDroneService.queryAvailableDrones(dispatches);
+    }
+
+    @PostMapping("/query")
+    public List<String> query(@RequestBody List<QueryAttribute> queries) {
+        return ilpDroneService.query(queries);
     }
 }

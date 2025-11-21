@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import javax.print.attribute.Attribute;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
@@ -57,6 +58,91 @@ public class IlpDroneService {
                  .map(d-> String.valueOf(d.get("id")))
                  .collect(Collectors.toList());
     }
+
+    public List<String> query(List<QueryAttribute> queries) {
+        String url = ilpEndpoint + "/drones";
+
+        List<Map<String, Object>> drones =
+                restTemplate.getForObject(url, List.class);
+
+        if (drones == null || queries == null || queries.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        return drones.stream()
+                .filter(d-> droneMatchesAllAttributes(d, queries))
+                .map(d-> String.valueOf(d.get("id")))
+                .collect(Collectors.toList());
+    }
+
+    private boolean droneMatchesAllAttributes(Map<String, Object> drone, List<QueryAttribute> queries) {
+        for (QueryAttribute q : queries) {
+            if(!droneMatchesSingle(drone, q)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private Object findAttributeValue(Map<String, Object> drone, String attributeName) {
+        Object raw = drone.get(attributeName);
+
+        if (raw == null) {
+            Object capsObj = drone.get("capability");
+            if (capsObj instanceof Map) {
+                Map<String, Object> caps = (Map<String, Object>) capsObj;
+                raw = caps.get(attributeName);
+            }
+        }
+        return raw;
+    }
+
+    private boolean droneMatchesSingle(Map<String, Object> drone, QueryAttribute q) {
+        String attributeName = q.getAttribute();
+        String op = q.getOperator();
+        String valueStr = q.getValue();
+
+        Object raw = findAttributeValue(drone, attributeName);
+        if (raw == null) {
+            return false;
+        }
+
+        if (raw instanceof Number) {
+            double actual = ((Number) raw).doubleValue();
+            double expected;
+            try {
+                expected = Double.parseDouble(valueStr);
+            } catch (NumberFormatException e) {
+                return false;
+            }
+
+            return switch (op) {
+                case "=" -> Double.compare(actual, expected) == 0;
+                case "!=" -> Double.compare(actual, expected) != 0;
+                case "<" -> actual < expected;
+                case ">" -> actual > expected;
+                default -> false;
+            };
+        }
+        if (raw instanceof Boolean){
+            boolean actual = (Boolean) raw;
+            boolean expected = Boolean.parseBoolean(valueStr);
+            return switch (op) {
+                case "=" -> actual == expected;
+                case "!=" -> actual != expected;
+                default -> false;
+            };
+        }
+
+        String actualStr = raw.toString();
+        return switch (op) {
+            case "=" -> actualStr.equals(valueStr);
+            case "!=" -> !actualStr.equals(valueStr);
+            default -> false;
+        };
+
+    }
+
 
     private boolean droneMatchesAttribute(Map<String, Object> drone,
                                           String attributeName,
