@@ -1,18 +1,15 @@
 package com.ilp2_ella_behan.data;
 
-import com.ilp2_ella_behan.data.Limits;
-import com.ilp2_ella_behan.data.LngLatAlt;
-
 import java.util.List;
 
 public class RestrictedArea {
     public String name;
     public Integer id;
     public Limits limits;
-    public List<LngLatAlt> vertices;
+    public List<Position> vertices;
 
     public RestrictedArea(){}
-    public RestrictedArea(String name, Integer id, Limits limits, List<LngLatAlt> vertices){
+    public RestrictedArea(String name, Integer id, Limits limits, List<Position> vertices){
         this.name = name;
         this.id = id;
         this.limits = limits;
@@ -37,10 +34,10 @@ public class RestrictedArea {
     public void setLimits(Limits limits) {
         this.limits = limits;
     }
-    public List<LngLatAlt> getVertices(){
+    public List<Position> getVertices(){
         return vertices;
     }
-    public void setVertices(List<LngLatAlt> vertices) {
+    public void setVertices(List<Position> vertices) {
         this.vertices = vertices;
     }
 }

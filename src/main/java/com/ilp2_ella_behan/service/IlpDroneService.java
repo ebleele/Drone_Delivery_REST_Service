@@ -6,11 +6,13 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import javax.print.attribute.Attribute;
+import javax.xml.stream.Location;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static org.springframework.core.annotation.AnnotationUtils.getValue;
 
 @Service
 public class IlpDroneService {
@@ -309,4 +311,315 @@ public class IlpDroneService {
         return capabilityDrones;
 
     }
+
+    public List<RestrictedArea> getRestrictedAreas() {
+        String url = ilpEndpoint +"/restricted-areas";
+        RestrictedArea[] response =
+                restTemplate.getForObject(url, RestrictedArea[].class);
+        return response == null ? List.of() : Arrays.asList(response);
+    }
+
+    private static final int MAX_STEPS_CHECK = 20_000;
+    public List<Position> findPath(Position start, Position target, Drone drone, List<RestrictedArea> restrictedAreas) {
+        List<Position> path = new ArrayList<>();
+        Position current = start;
+        path.add(current);
+
+        int movesUsed = 0;
+        int maxMoves = drone.getCapability().getMaxMoves();
+
+        int safety = MAX_STEPS_CHECK;
+
+        while (!Geometry.isCloseTo(current, target)
+        && movesUsed < maxMoves && safety --> 0 ){
+            double bearing = chooseBearingToward(current, target);
+            Position next = Geometry.nextPosition(current, bearing);
+
+            if (!isValidMove(current, next, restrictedAreas)) {
+                boolean found = false;
+                for (int step = 1; step <= 4 && !found; step++) {
+                    double alternate1 = bearing + 22.5 *step;
+                    double alternate2 = bearing - 22.5 *step;
+
+                    Position n1 = Geometry.nextPosition(current, alternate1);
+                    if (isValidMove(current, n1, restrictedAreas)) {
+                        next = n1;
+                        found= true;
+                        break;
+                    }
+
+                    Position n2 = Geometry.nextPosition(current, alternate2);
+                    if (isValidMove(current, n2, restrictedAreas)) {
+                        next = n2;
+                        found= true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    break;
+                }
+            }
+            path.add(next);
+            current = next;
+            movesUsed++;
+        }
+        return path;
+    }
+
+    private double chooseBearingToward(Position from, Position to) {
+        double dx = to.getLng()- from.getLng();
+        double dy = to.getLat()- from.getLat();
+
+        double rawAngleRad = Math.atan2(dy,dx);
+        double rawAngleDeg = Math.toDegrees(rawAngleRad);
+
+        if (rawAngleDeg < 0) {
+            rawAngleDeg += 360.0;
+        }
+        double stepAngle = 22.5;
+        return Math.round(rawAngleDeg/stepAngle)*stepAngle;
+    }
+
+    private boolean isValidMove(Position start, Position end, List<RestrictedArea> restrictedAreas) {
+        for (RestrictedArea area : restrictedAreas) {
+            List<Position> vertices = area.getVertices();
+
+            if (Geometry.isInPolygon(end, vertices)) {
+                return false;
+            }
+            if (Geometry.pathCrossesRegion(start, end, vertices)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public DeliveryPlan calcDeliveryPath(List<MedDispatchRec> dispatches) {
+        DeliveryPlan plan = new DeliveryPlan();
+        if (dispatches == null || dispatches.isEmpty()){
+            plan.setDronePaths(List.of());
+            plan.setTotalMoves(0);
+            plan.setTotalCost(0.0);
+            return plan;
+        }
+        List<RestrictedArea> restrictedAreas = getRestrictedAreas();
+        Map<Drone, List<MedDispatchRec>> assignment = assignDeliveriesToDrones(dispatches);
+
+        List<DronePath> dronePaths = new ArrayList<>();
+        int totalMoves = 0;
+        double totalCost = 0.0;
+
+        for (Map.Entry<Drone, List<MedDispatchRec>> entry : assignment.entrySet()) {
+            Drone drone = entry.getKey();
+            List<MedDispatchRec> jobs = entry.getValue();
+
+            Position spPosition = findServicePointPositionForDrone(drone);
+
+            DronePath path = buildDronePath(drone, jobs, restrictedAreas, spPosition);
+            dronePaths.add(path);
+
+            int moves = countMoves(path);
+            totalMoves += countMoves(path);
+            totalCost += computeCostForDrone(drone, path);
+        }
+
+        plan.setDronePaths(dronePaths);
+        plan.setTotalMoves(totalMoves);
+        plan.setTotalCost(totalCost);
+        return plan;
+    }
+
+    private Map<Drone, List<MedDispatchRec>> assignDeliveriesToDrones(List<MedDispatchRec> dispatches) {
+        Map<Drone, List<MedDispatchRec>> assignment = new HashMap<>();
+        if (dispatches == null || dispatches.isEmpty()) {
+            return assignment;
+        }
+
+        List<Drone> allDrones = getAllDrones();
+
+        Map<MedDispatchRec, List<Drone>> candidatesByRec = new HashMap<>();
+        for (MedDispatchRec rec : dispatches) {
+            List<String> availableIdsForRec = getAvailableDronesCombined(List.of(rec));
+            List<Drone> candidatesForRec = allDrones.stream().filter(d->availableIdsForRec.contains(d.getId()))
+                    .collect(Collectors.toList());
+            candidatesByRec.put(rec, candidatesForRec);
+        }
+
+        Map<Drone, Integer> remainingMoves = new HashMap<>();
+        for (Drone d : allDrones) {
+            if (d.getCapability() != null) {
+                remainingMoves.put(d, d.getCapability().getMaxMoves());
+                assignment.put(d, new ArrayList<>());
+            }
+        }
+        List<MedDispatchRec> remainingDispatches = new ArrayList<>(dispatches);
+
+        while (!remainingDispatches.isEmpty()) {
+            MedDispatchRec chosenRec = null;
+            Drone chosenDrone = null;
+            int chosenMovesEstimate = 0;
+
+            for (MedDispatchRec rec : remainingDispatches) {
+                List<Drone> candidates = candidatesByRec.getOrDefault(rec, List.of());
+                for (Drone drone : candidates) {
+                    Integer rem = remainingMoves.get(drone);
+                    if (rem == null || rem <= 0) {
+                        continue;
+                    }
+                    int movesEstimate = estimateMovesForSingle(drone, rec);
+                    if (movesEstimate <= rem) {
+                        chosenRec = rec;
+                        chosenDrone = drone;
+                        chosenMovesEstimate = movesEstimate;
+                        break;
+                    }
+                }
+                if (chosenRec!= null) break;
+            }
+            if (chosenRec == null || chosenDrone == null) {
+                break;
+            }
+
+            assignment.get(chosenDrone).add(chosenRec);
+            remainingMoves.put(chosenDrone, remainingMoves.get(chosenDrone) -chosenMovesEstimate);
+            remainingDispatches.remove(chosenRec);
+        }
+
+        assignment.entrySet().removeIf(e->getValue().isEmpty());
+        return assignment;
+
+    }
+
+    private int estimateMovesForSingle(Drone drone, MedDispatchRec rec) {
+        Position spPosition = findServicePointPositionForDrone(drone);
+        Position deliveryPosition = toPosition(rec);
+
+        double distOut = Geometry.distance(spPosition, deliveryPosition);
+        double distBack = Geometry.distance(deliveryPosition, spPosition);
+        int movesOut = (int) Math.ceil(distOut/ Geometry.singleMove);
+        int movesBack = (int) Math.ceil(distBack/ Geometry.singleMove);
+
+        return  movesOut + movesBack;
+    }
+    private Position toPosition(MedDispatchRec rec) {
+        Position p = new Position();
+        p.setLng(rec.getDelivery().getLng());
+        p.setLat(rec.getDelivery().getLat());
+        return p;
+    }
+
+    private Position findServicePointPositionForDrone(Drone drone) {
+        String url1 = ilpEndpoint +"/drones-for-service-points";
+        DroneForServicePoint[] mappings =
+                restTemplate.getForObject(url1, DroneForServicePoint[].class);
+        Integer servicePointId = null;
+
+        for (DroneForServicePoint sp : mappings) {
+            for (DroneAvailabilityItem item : sp.getDrones()) {
+                if (item.getId().equals(drone.getId())) {
+                    servicePointId= sp.getServicePointId();
+                    break;
+                }
+            }
+        }
+
+        if (servicePointId == null) {
+            return null;
+        }
+
+        String url2 = ilpEndpoint + "/service-points";
+        ServicePoint[] servicePoints =
+                restTemplate.getForObject(url2, ServicePoint[].class);
+        for (ServicePoint sp : servicePoints){
+            if (sp.getId() == servicePointId) {
+                return sp.getPosition();
+            }
+        }
+
+        return null;
+    }
+
+    private DronePath buildDronePath(Drone drone, List<MedDispatchRec> jobs, List<RestrictedArea> restrictedAreas,
+                                     Position servicePointPosition) {
+        DronePath result = new DronePath();
+        result.setDroneId(drone.getId());
+        List<DeliveryPath> deliveries = new ArrayList<>();
+        result.setDeliveries(deliveries);
+
+        if (jobs == null || jobs.isEmpty()) {
+            return result;
+        }
+
+        List<MedDispatchRec> remaining = new ArrayList<>(jobs);
+        Position current = servicePointPosition;
+
+        while (!remaining.isEmpty()) {
+            MedDispatchRec nextJob = findNearestJob(current, remaining);
+            Position target = toPosition(nextJob);
+
+            List<Position> legPath = findPath(current, target, drone, restrictedAreas);
+            if (legPath == null || legPath.isEmpty()) {
+                break;
+            }
+
+            Position last = legPath.get(legPath.size()-1);
+            legPath.add(last);
+
+            DeliveryPath dp = new DeliveryPath();
+            dp.setDeliveryId(nextJob.getId());
+            dp.setFlightPath(legPath);
+            deliveries.add(dp);
+
+            current = last;
+            remaining.remove(nextJob);
+        }
+
+        if (!deliveries.isEmpty()) {
+            DeliveryPath lastDelivery = deliveries.get(deliveries.size() - 1);
+            List<Position> flightPath = lastDelivery.getFlightPath();
+            Position from = flightPath.get(flightPath.size()-1);
+
+            List<Position> backPath= findPath(from, servicePointPosition, drone, restrictedAreas);
+            if (backPath != null && backPath.size() > 1) {
+                flightPath.addAll(backPath.subList(1, backPath.size()));
+            }
+        }
+        return result;
+    }
+
+    private MedDispatchRec findNearestJob(Position current,
+                                          List<MedDispatchRec> candidates) {
+        MedDispatchRec best = null;
+        double bestDist = Double.POSITIVE_INFINITY;
+
+        for (MedDispatchRec rec : candidates) {
+            Position p = toPosition(rec);
+            double dist = Geometry.distance(current, p);
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = rec;
+            }
+        }
+        return best;
+    }
+
+    private int countMoves(DronePath path) {
+        int moves = 0;
+        for (DeliveryPath d: path.getDeliveries()) {
+            List<Position> fp = d.getFlightPath();
+            if (fp != null && fp.size()> 1) {
+                moves +=fp.size() -1;
+            }
+        }
+        return moves;
+    }
+
+    private double computeCostForDrone(Drone drone, DronePath path) {
+        DroneCapability caps = drone.getCapability();
+        int moves = countMoves(path);
+
+        return caps.getCostInitial() +caps.getCostFinal()
+                + caps.getCostPerMove() * moves;
+    }
+
 }

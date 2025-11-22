@@ -8,12 +8,6 @@ public class DroneForServicePoint {
     private Integer servicePointId;
     private List<DroneAvailabilityItem> drones;
 
-    /*public DroneForServicePoint(){}
-    public DroneForServicePoint(int servicePointId, List<DronesAvailability> drones){
-        this.servicePointId = servicePointId;
-        this.drones = drones;
-    }*/
-
     public Integer getServicePointId(){
         return servicePointId;
     }

@@ -1,5 +1,6 @@
 package com.ilp2_ella_behan.controller;
 
+import com.ilp2_ella_behan.data.DeliveryPlan;
 import com.ilp2_ella_behan.data.Drone;
 import com.ilp2_ella_behan.data.MedDispatchRec;
 import com.ilp2_ella_behan.data.QueryAttribute;
@@ -46,5 +47,10 @@ public class DroneController {
     @PostMapping("/query")
     public List<String> query(@RequestBody List<QueryAttribute> queries) {
         return ilpDroneService.query(queries);
+    }
+
+    @PostMapping("/calcDeliveryPath")
+    public DeliveryPlan calcDeliveryPath(@RequestBody List<MedDispatchRec> dispatches) {
+        return ilpDroneService.calcDeliveryPath(dispatches);
     }
 }

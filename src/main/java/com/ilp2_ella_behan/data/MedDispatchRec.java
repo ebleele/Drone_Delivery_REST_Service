@@ -8,7 +8,7 @@ public class MedDispatchRec {
     public LocalDate date;
     public LocalTime time;
     public Requirements requirements;
-    public LngLatAlt delivery;
+    public Position delivery;
 
 
     public String getId() {
@@ -43,11 +43,11 @@ public class MedDispatchRec {
         this.requirements = requirements;
     }
 
-    public LngLatAlt getDelivery() {
+    public Position getDelivery() {
         return delivery;
     }
 
-    public void setDelivery(LngLatAlt delivery) {
+    public void setDelivery(Position delivery) {
         this.delivery = delivery;
     }
 

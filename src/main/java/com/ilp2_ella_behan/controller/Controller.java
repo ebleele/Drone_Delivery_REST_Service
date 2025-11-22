@@ -41,9 +41,7 @@ public class Controller {
     public ResponseEntity<Boolean> isCloseTo(@RequestBody DistanceToRequest req){
         if (validator.acceptableRequest(req) && validator.acceptablePosition(req.getPosition1())
                 &&validator.acceptablePosition(req.getPosition2())){
-            double distanceBetween = round(geometry.distance(req.getPosition1(),
-                    req.getPosition2()));
-            return new ResponseEntity<>((distanceBetween <Geometry.singleMove),
+            return new ResponseEntity<>((Geometry.isCloseTo(req.getPosition1(), req.getPosition2())),
                     HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
