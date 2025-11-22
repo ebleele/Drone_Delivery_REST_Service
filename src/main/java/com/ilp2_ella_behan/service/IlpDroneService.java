@@ -485,7 +485,7 @@ public class IlpDroneService {
             remainingDispatches.remove(chosenRec);
         }
 
-        assignment.entrySet().removeIf(e->getValue().isEmpty());
+        assignment.entrySet().removeIf(e->e.getValue().isEmpty());
         return assignment;
 
     }
@@ -493,6 +493,10 @@ public class IlpDroneService {
     private int estimateMovesForSingle(Drone drone, MedDispatchRec rec) {
         Position spPosition = findServicePointPositionForDrone(drone);
         Position deliveryPosition = toPosition(rec);
+
+        if (spPosition == null || deliveryPosition == null) {
+            return Integer.MAX_VALUE;
+        }
 
         double distOut = Geometry.distance(spPosition, deliveryPosition);
         double distBack = Geometry.distance(deliveryPosition, spPosition);
@@ -546,7 +550,7 @@ public class IlpDroneService {
         List<DeliveryPath> deliveries = new ArrayList<>();
         result.setDeliveries(deliveries);
 
-        if (jobs == null || jobs.isEmpty()) {
+        if (jobs == null || jobs.isEmpty()|| servicePointPosition == null) {
             return result;
         }
 
