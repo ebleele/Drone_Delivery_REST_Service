@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import javax.xml.stream.Location;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
@@ -444,6 +443,9 @@ public class IlpDroneService {
                     .collect(Collectors.toList());
             candidatesByRec.put(rec, candidatesForRec);
         }
+        for (MedDispatchRec rec : dispatches) {
+            List<String> ids = getAvailableDronesCombined(List.of(rec));
+        }
 
         Map<Drone, Integer> remainingMoves = new HashMap<>();
         for (Drone d : allDrones) {
@@ -500,6 +502,7 @@ public class IlpDroneService {
 
         double distOut = Geometry.distance(spPosition, deliveryPosition);
         double distBack = Geometry.distance(deliveryPosition, spPosition);
+
         int movesOut = (int) Math.ceil(distOut/ Geometry.singleMove);
         int movesBack = (int) Math.ceil(distBack/ Geometry.singleMove);
 
@@ -536,7 +539,7 @@ public class IlpDroneService {
                 restTemplate.getForObject(url2, ServicePoint[].class);
         for (ServicePoint sp : servicePoints){
             if (sp.getId() == servicePointId) {
-                return sp.getPosition();
+                return sp.getLocation();
             }
         }
 
@@ -564,6 +567,21 @@ public class IlpDroneService {
             List<Position> legPath = findPath(current, target, drone, restrictedAreas);
             if (legPath == null || legPath.isEmpty()) {
                 break;
+            }
+
+            if (legPath.size() == 1) {
+                Position startPos = current;
+                Position targetPos = target;
+
+                List<Position> fixedLeg = new ArrayList<>();
+                fixedLeg.add(startPos);
+
+                if (!startPos.getLng().equals(targetPos.getLng())
+                    || !startPos.getLat().equals(targetPos.getLat())) {
+                    fixedLeg.add(targetPos);
+                }
+
+                legPath = fixedLeg;
             }
 
             Position last = legPath.get(legPath.size()-1);
@@ -611,8 +629,13 @@ public class IlpDroneService {
         int moves = 0;
         for (DeliveryPath d: path.getDeliveries()) {
             List<Position> fp = d.getFlightPath();
-            if (fp != null && fp.size()> 1) {
-                moves +=fp.size() -1;
+            if (fp == null) continue;
+            for (int i =0; i < fp.size() - 1; i++) {
+                Position a = fp.get(i);
+                Position b = fp.get(i+1);
+                if (!a.getLng().equals(b.getLng()) || !a.getLat().equals(b.getLat())) {
+                    moves++;
+                }
             }
         }
         return moves;
@@ -626,4 +649,8 @@ public class IlpDroneService {
                 + caps.getCostPerMove() * moves;
     }
 
+    public Map<String, Object> calcDeliveryPathAsGeoJson(List<MedDispatchRec> dispatches) {
+        Map<String, Object> geoJson = new HashMap<>();
+        return geoJson;
+    }
 }

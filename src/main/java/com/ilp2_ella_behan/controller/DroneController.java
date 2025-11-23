@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -52,5 +53,10 @@ public class DroneController {
     @PostMapping("/calcDeliveryPath")
     public DeliveryPlan calcDeliveryPath(@RequestBody List<MedDispatchRec> dispatches) {
         return ilpDroneService.calcDeliveryPath(dispatches);
+    }
+
+    @PostMapping("/calcDeliveryPathAsGeoJson")
+    public Map<String,Object> calcDeliveryPathAsGeoJson(@RequestBody List<MedDispatchRec> dispatches) {
+        return ilpDroneService.calcDeliveryPathAsGeoJson(dispatches);
     }
 }
