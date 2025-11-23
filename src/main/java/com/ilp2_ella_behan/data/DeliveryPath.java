@@ -3,14 +3,14 @@ package com.ilp2_ella_behan.data;
 import java.util.List;
 
 public class DeliveryPath {
-    private String deliveryId;
+    private Integer deliveryId;
     private List<Position> flightPath;
 
-    public String getDeliveryId() {
+    public Integer getDeliveryId() {
         return deliveryId;
     }
 
-    public void setDeliveryId(String deliveryId) {
+    public void setDeliveryId(Integer deliveryId) {
         this.deliveryId = deliveryId;
     }
 

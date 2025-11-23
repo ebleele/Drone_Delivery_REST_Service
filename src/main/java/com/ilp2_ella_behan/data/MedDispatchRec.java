@@ -4,18 +4,18 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public class MedDispatchRec {
-    public String id;
+    public Integer id;
     public LocalDate date;
     public LocalTime time;
     public Requirements requirements;
     public Position delivery;
 
 
-    public String getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 

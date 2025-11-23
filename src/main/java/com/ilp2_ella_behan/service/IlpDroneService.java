@@ -205,42 +205,42 @@ public class IlpDroneService {
     public List<String> queryAvailableDrones(List<MedDispatchRec> request) {
         return getAvailableDronesCombined(request);
     }
-
     public List<String> getAvailableDronesCapability(List<MedDispatchRec> request) {
         String url = ilpEndpoint + "/drones";
         List<Map<String, Object>> drones =
                 restTemplate.getForObject(url, List.class);
+
         if (drones == null) {
             return Collections.emptyList();
         }
 
         return drones.stream()
                 .filter(d -> {
-                    Map<String, Object> capability =
-                            (Map<String, Object>) d.get("capability");
-                    if (capability == null) {
-                        return false;
-                    }
+                    Map<String, Object> capability = (Map<String, Object>) d.get("capability");
+                    if (capability == null) return false;
 
-                    boolean droneCooling =
-                            Boolean.TRUE.equals(capability.get("cooling"));
-                    boolean droneHeating =
-                            Boolean.TRUE.equals(capability.get("heating"));
-                    double droneCapacity =
-                            ((Number) capability.get("capacity")).doubleValue();
-                    double droneCost =
-                            ((Number) capability.get("costInitial")).doubleValue()
-                                    + ((Number) capability.get("costFinal")).doubleValue()
-                                    + (((Number) capability.get("costPerMove")).doubleValue()
-                                    * ((Number) capability.get("maxMoves")).doubleValue());
+                    boolean droneCooling = Boolean.TRUE.equals(capability.get("cooling"));
+                    boolean droneHeating = Boolean.TRUE.equals(capability.get("heating"));
 
-                    for (MedDispatchRec reqRecord : request) {
-                        Requirements req = reqRecord.getRequirements();
+                    double droneCapacity = ((Number) capability.get("capacity")).doubleValue();
+
+                    double costInitial = ((Number) capability.get("costInitial")).doubleValue();
+                    double costFinal = ((Number) capability.get("costFinal")).doubleValue();
+                    double costPerMove = ((Number) capability.get("costPerMove")).doubleValue();
+                    double maxMoves = ((Number) capability.get("maxMoves")).doubleValue();
+
+                    double droneCost = costInitial + costFinal + (costPerMove * maxMoves);
+
+                    for (MedDispatchRec rec : request) {
+                        Requirements req = rec.getRequirements();
                         boolean capacityMatches = droneCapacity >= req.getCapacity();
+
                         boolean heatingMatches =
                                 (req.getHeating() == null || !req.getHeating()) || droneHeating;
+
                         boolean coolingMatches =
                                 (req.getCooling() == null || !req.getCooling()) || droneCooling;
+
                         boolean costMatches =
                                 (req.getMaxCost() == null || req.getMaxCost() == 0.0)
                                         || droneCost <= req.getMaxCost();
@@ -249,9 +249,11 @@ public class IlpDroneService {
                             return false;
                         }
                     }
+
                     return true;
                 })
-                .map(d -> (String) d.get("id")).collect(Collectors.toList());
+                .map(d -> (String) d.get("id"))
+                .collect(Collectors.toList());
     }
 
     public List<String> getAvailableDronesDateTime(List<MedDispatchRec> request) {
@@ -319,38 +321,30 @@ public class IlpDroneService {
     }
 
     private static final int MAX_STEPS_CHECK = 20_000;
-    public List<Position> findPath(Position start, Position target, Drone drone, List<RestrictedArea> restrictedAreas) {
+    public List<Position> findPath(Position start,
+                                   Position target,
+                                   List<RestrictedArea> restrictedAreas) {
         List<Position> path = new ArrayList<>();
         Position current = start;
         path.add(current);
-
-        int movesUsed = 0;
-        int maxMoves = drone.getCapability().getMaxMoves();
+        double alternate = 0;
 
         int safety = MAX_STEPS_CHECK;
 
         while (!Geometry.isCloseTo(current, target)
-        && movesUsed < maxMoves && safety --> 0 ){
+         && safety --> 0 ){
             double bearing = chooseBearingToward(current, target);
             Position next = Geometry.nextPosition(current, bearing);
 
             if (!isValidMove(current, next, restrictedAreas)) {
                 boolean found = false;
-                for (int step = 1; step <= 4 && !found; step++) {
-                    double alternate1 = bearing + 22.5 *step;
-                    double alternate2 = bearing - 22.5 *step;
+                for (int step = 0; step < 15; step++) {
+                    alternate = (bearing + 22.5) % 360;
 
-                    Position n1 = Geometry.nextPosition(current, alternate1);
-                    if (isValidMove(current, n1, restrictedAreas)) {
-                        next = n1;
-                        found= true;
-                        break;
-                    }
-
-                    Position n2 = Geometry.nextPosition(current, alternate2);
-                    if (isValidMove(current, n2, restrictedAreas)) {
-                        next = n2;
-                        found= true;
+                    Position n = Geometry.nextPosition(current, alternate);
+                    if (isValidMove(current, n, restrictedAreas)) {
+                        next = n;
+                        found = true;
                         break;
                     }
                 }
@@ -360,7 +354,6 @@ public class IlpDroneService {
             }
             path.add(next);
             current = next;
-            movesUsed++;
         }
         return path;
     }
@@ -503,10 +496,15 @@ public class IlpDroneService {
         double distOut = Geometry.distance(spPosition, deliveryPosition);
         double distBack = Geometry.distance(deliveryPosition, spPosition);
 
-        int movesOut = (int) Math.ceil(distOut/ Geometry.singleMove);
-        int movesBack = (int) Math.ceil(distBack/ Geometry.singleMove);
+        int movesOut = estimateMovesBetween(spPosition, deliveryPosition);
+        int movesBack = estimateMovesBetween(deliveryPosition, spPosition);
 
         return  movesOut + movesBack;
+    }
+
+    private  int estimateMovesBetween(Position a, Position b) {
+        double dist = Geometry.distance(a, b);
+        return (int) Math.ceil(dist / Geometry.singleMove);
     }
     private Position toPosition(MedDispatchRec rec) {
         Position p = new Position();
@@ -538,7 +536,7 @@ public class IlpDroneService {
         ServicePoint[] servicePoints =
                 restTemplate.getForObject(url2, ServicePoint[].class);
         for (ServicePoint sp : servicePoints){
-            if (sp.getId() == servicePointId) {
+            if (Objects.equals(sp.getId(), servicePointId)) {
                 return sp.getLocation();
             }
         }
@@ -546,16 +544,21 @@ public class IlpDroneService {
         return null;
     }
 
-    private DronePath buildDronePath(Drone drone, List<MedDispatchRec> jobs, List<RestrictedArea> restrictedAreas,
+    private DronePath buildDronePath(Drone drone,
+                                     List<MedDispatchRec> jobs,
+                                     List<RestrictedArea> restrictedAreas,
                                      Position servicePointPosition) {
         DronePath result = new DronePath();
         result.setDroneId(drone.getId());
         List<DeliveryPath> deliveries = new ArrayList<>();
         result.setDeliveries(deliveries);
 
-        if (jobs == null || jobs.isEmpty()|| servicePointPosition == null) {
+        if (jobs == null || jobs.isEmpty()) {
             return result;
         }
+
+        int maxMoves = drone.getCapability().getMaxMoves();
+        int usedMoves = 0;
 
         List<MedDispatchRec> remaining = new ArrayList<>(jobs);
         Position current = servicePointPosition;
@@ -564,27 +567,20 @@ public class IlpDroneService {
             MedDispatchRec nextJob = findNearestJob(current, remaining);
             Position target = toPosition(nextJob);
 
-            List<Position> legPath = findPath(current, target, drone, restrictedAreas);
-            if (legPath == null || legPath.isEmpty()) {
+            List<Position> legPath = findPath(current, target, restrictedAreas);
+            if (legPath == null || legPath.size() < 2) {
+                break;
+            }
+            int legMoves = legPath.size() - 1;
+
+            int backMovesEstimate =
+                    estimateMovesBetween(target, servicePointPosition);
+
+            if (usedMoves + legMoves + backMovesEstimate > maxMoves) {
                 break;
             }
 
-            if (legPath.size() == 1) {
-                Position startPos = current;
-                Position targetPos = target;
-
-                List<Position> fixedLeg = new ArrayList<>();
-                fixedLeg.add(startPos);
-
-                if (!startPos.getLng().equals(targetPos.getLng())
-                    || !startPos.getLat().equals(targetPos.getLat())) {
-                    fixedLeg.add(targetPos);
-                }
-
-                legPath = fixedLeg;
-            }
-
-            Position last = legPath.get(legPath.size()-1);
+            Position last = legPath.getLast();
             legPath.add(last);
 
             DeliveryPath dp = new DeliveryPath();
@@ -592,18 +588,28 @@ public class IlpDroneService {
             dp.setFlightPath(legPath);
             deliveries.add(dp);
 
+            usedMoves += legMoves;
             current = last;
             remaining.remove(nextJob);
         }
 
         if (!deliveries.isEmpty()) {
-            DeliveryPath lastDelivery = deliveries.get(deliveries.size() - 1);
+            DeliveryPath lastDelivery = deliveries.getLast();
             List<Position> flightPath = lastDelivery.getFlightPath();
-            Position from = flightPath.get(flightPath.size()-1);
+            Position from = flightPath.getLast();
 
-            List<Position> backPath= findPath(from, servicePointPosition, drone, restrictedAreas);
+            List<Position> backPath= findPath(from, servicePointPosition, restrictedAreas);
+            System.out.println("Back path is: " + backPath.size());
             if (backPath != null && backPath.size() > 1) {
-                flightPath.addAll(backPath.subList(1, backPath.size()));
+                int backMoves = backPath.size() - 1;
+                DeliveryPath dp = new DeliveryPath();
+                dp.setDeliveryId(-1);
+                dp.setFlightPath(backPath);
+                deliveries.add(dp);
+                //if (usedMoves + backMoves <= maxMoves) {
+                  //  flightPath.addAll(backPath.subList(1, backPath.size()));
+                //}
+
             }
         }
         return result;
@@ -650,7 +656,44 @@ public class IlpDroneService {
     }
 
     public Map<String, Object> calcDeliveryPathAsGeoJson(List<MedDispatchRec> dispatches) {
+        Map<String, Object> empty = Map.of(
+                "type", "LineString",
+                "coordinates", List.of()
+        );
+
+        if (dispatches == null || dispatches.isEmpty()) {
+            return empty;
+        }
+
+        DeliveryPlan plan = calcDeliveryPath(dispatches);
+
+        if (plan.getDronePaths() == null || plan.getDronePaths().isEmpty()) {
+            return empty;
+        }
+
+        DronePath firstDronePath = plan.getDronePaths().get(0);
+
+        if (firstDronePath.getDeliveries() == null || firstDronePath.getDeliveries().isEmpty()) {
+            return empty;
+        }
+
+        List<List<Double>> coords = new ArrayList<>();
+        for (DeliveryPath dp : firstDronePath.getDeliveries()) {
+            if (dp.getFlightPath() == null) continue;
+            for (Position p : dp.getFlightPath()) {
+                if (p.getLng() != null && p.getLat() != null) {
+                    coords.add(List.of(p.getLng(), p.getLat()));
+                }
+            }
+        }
+
+        if (coords.isEmpty()) {
+            return empty;
+        }
+
         Map<String, Object> geoJson = new HashMap<>();
+        geoJson.put("type", "LineString");
+        geoJson.put("coordinates", coords);
         return geoJson;
     }
 }
