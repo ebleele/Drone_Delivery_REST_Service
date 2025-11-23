@@ -321,42 +321,56 @@ public class IlpDroneService {
     }
 
     private static final int MAX_STEPS_CHECK = 20_000;
+
     public List<Position> findPath(Position start,
                                    Position target,
                                    List<RestrictedArea> restrictedAreas) {
+
         List<Position> path = new ArrayList<>();
         Position current = start;
         path.add(current);
-        double alternate = 0;
 
+        double approxAngle;
         int safety = MAX_STEPS_CHECK;
 
-        while (!Geometry.isCloseTo(current, target)
-         && safety --> 0 ){
-            double bearing = chooseBearingToward(current, target);
-            Position next = Geometry.nextPosition(current, bearing);
+        while (!Geometry.isCloseTo(current, target) && safety-- > 0) {
 
-            if (!isValidMove(current, next, restrictedAreas)) {
-                boolean found = false;
-                for (int step = 0; step < 15; step++) {
-                    alternate = (bearing + 22.5) % 360;
+            approxAngle = chooseBearingToward(current, target);
 
-                    Position n = Geometry.nextPosition(current, alternate);
-                    if (isValidMove(current, n, restrictedAreas)) {
-                        next = n;
-                        found = true;
+            Position next = Geometry.nextPosition(current, approxAngle);
+
+            if (isValidMove(current, next, restrictedAreas)) {
+                path.add(next);
+                current = next;
+            } else {
+                boolean moved = false;
+                double angle = approxAngle;
+
+                for (int i = 0; i < 15; i++) {
+                    angle = (angle + 22.5) % 360.0;
+                    Position alt = Geometry.nextPosition(current, angle);
+
+                    if (isValidMove(current, alt, restrictedAreas)) {
+                        path.add(alt);
+                        current = alt;
+                        moved = true;
                         break;
                     }
                 }
-                if (!found) {
+
+                if (!moved) {
                     break;
                 }
             }
-            path.add(next);
-            current = next;
         }
+
+        if (Geometry.isCloseTo(current, target)) {
+            path.add(current);
+        }
+
         return path;
     }
+
 
     private double chooseBearingToward(Position from, Position to) {
         double dx = to.getLng()- from.getLng();
